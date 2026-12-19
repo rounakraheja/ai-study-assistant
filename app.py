@@ -2,6 +2,7 @@ import re
 from collections import Counter
 
 import streamlit as st
+from pypdf import PdfReader
 
 STOP_WORDS = {
     "the", "a", "an", "and", "or", "but", "if", "while", "with", "of", "at",
@@ -54,9 +55,20 @@ def make_questions(text, count=5):
 
 st.set_page_config(page_title="AI Study Assistant", page_icon="📚", layout="centered")
 st.title("📚 AI Study Assistant")
-st.write("Paste your notes and get a quick summary, important keywords, and revision questions.")
+st.write("Paste your notes or upload a PDF and get a quick summary, important keywords, and revision questions.")
+st.write("Made by Rounak Raheja")
 
+uploaded_pdf = st.file_uploader("Upload notes PDF (optional)", type=["pdf"])
 notes = st.text_area("Paste your study notes here", height=260)
+
+if uploaded_pdf is not None:
+    reader = PdfReader(uploaded_pdf)
+    pdf_text = "\n".join((page.extract_text() or "") for page in reader.pages)
+    if pdf_text.strip():
+        notes = pdf_text
+        st.success(f"PDF loaded: {len(reader.pages)} page(s)")
+    else:
+        st.warning("Could not read text from this PDF. Please paste notes instead.")
 summary_size = st.slider("Summary sentences", min_value=3, max_value=10, value=5)
 
 if st.button("Generate Study Material"):
